@@ -1,0 +1,69 @@
+/mern-bug-tracker
+  /client               # React frontend
+  /server               # Express backend
+  .github/
+    /workflows/
+      ci-cd.yml         # GitHub Actions workflow for CI/CD
+  .env.example          # Template for environment variables
+  README.md             # Documentation
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v2
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v2
+      with:
+        node-version: '14'
+
+    - name: Install Dependencies (Frontend)
+      working-directory: ./client
+      run: |
+        npm install
+
+    - name: Run Frontend Tests
+      working-directory: ./client
+      run: |
+        npm run test
+
+    - name: Build Frontend
+      working-directory: ./client
+      run: |
+        npm run build
+
+    - name: Deploy Frontend (Vercel/Netlify)
+      env:
+        VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      run: |
+        vercel --prod --token ${{ secrets.VERCEL_TOKEN }}
+
+    - name: Install Dependencies (Backend)
+      working-directory: ./server
+      run: |
+        npm install
+
+    - name: Run Backend Tests
+      working-directory: ./server
+      run: |
+        npm run test
+
+    - name: Deploy Backend (Render/Heroku)
+      env:
+        HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+      run: |
+        git remote add heroku https://git.heroku.com/your-app-name.git
+        git push heroku main
+
